@@ -1,0 +1,608 @@
+/* =========================================================
+   Nossa linha do tempo — rosa pastel + vermelho giz
+   ========================================================= */
+
+:root {
+  --rosa-50: #fff6f8;
+  --rosa-100: #fde8ee;
+  --rosa-200: #f9d3de;
+  --rosa-300: #f3b6c8;
+  --rosa-400: #e98fa9;
+  --giz: #c9363f;
+  --giz-forte: #a8262f;
+  --giz-claro: #e06872;
+  --tinta: #6b2f3a;
+  --papel: #fffaf6;
+
+  /* textura de giz: ruído que "fura" o traço como giz na lousa */
+  --textura-giz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.6 0 0 0 -.72'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* granulado bem leve de papel no fundo */
+  --textura-papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62  0 0 0 0 .2  0 0 0 0 .3  .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+
+  --coracao: min(84vw, 58vh, 480px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Quicksand", system-ui, sans-serif;
+  color: var(--tinta);
+  background:
+    var(--textura-papel),
+    radial-gradient(120% 70% at 50% 0%, #fff4f7 0%, transparent 60%),
+    radial-gradient(90% 60% at 50% 110%, #f7c4d2 0%, transparent 70%),
+    linear-gradient(180deg, #fde6ec 0%, #fad7e1 100%);
+  background-color: var(--rosa-100);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+button { font: inherit; }
+
+:focus-visible {
+  outline: 2px dashed var(--giz);
+  outline-offset: 4px;
+}
+
+/* Letras em "giz": cor vermelha com a textura recortando o traço */
+.letreiro {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  color: var(--giz);
+  text-shadow: 0 0 1px rgba(201, 54, 63, .55), 0 0 10px rgba(255, 255, 255, .55);
+  -webkit-mask-image: var(--textura-giz);
+  mask-image: var(--textura-giz);
+  -webkit-mask-size: 220px 220px;
+  mask-size: 220px 220px;
+}
+
+/* ---------- Céu de coraçõezinhos ---------- */
+.ceu {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.flutuante {
+  position: absolute;
+  left: var(--x);
+  bottom: -60px;
+  width: var(--tam);
+  height: var(--tam);
+  opacity: 0;
+  animation: subir var(--dur) linear var(--atraso, 0s) forwards;
+}
+
+.flutuante svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--cor);
+  overflow: visible;
+  animation: balancar calc(var(--dur) / 3) ease-in-out infinite alternate;
+}
+
+.flutuante.contorno svg {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 2.2;
+}
+
+@keyframes subir {
+  0%   { transform: translateY(0) rotate(var(--giro)); opacity: 0; }
+  10%  { opacity: var(--op); }
+  80%  { opacity: var(--op); }
+  100% { transform: translateY(calc(-100vh - 120px)) rotate(calc(var(--giro) * -1)); opacity: 0; }
+}
+
+@keyframes balancar {
+  from { transform: translateX(calc(var(--balanco) * -1)); }
+  to   { transform: translateX(var(--balanco)); }
+}
+
+/* Coraçõezinhos que estouram (toques, botão, final) */
+.estouro {
+  position: fixed;
+  z-index: 50;
+  width: var(--tam);
+  height: var(--tam);
+  margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2);
+  pointer-events: none;
+  animation: estourar var(--dur, 1.1s) cubic-bezier(.15, .7, .3, 1) forwards;
+}
+
+.estouro svg { display: block; width: 100%; height: 100%; fill: var(--cor); }
+
+@keyframes estourar {
+  0%   { transform: translate(0, 0) scale(.2) rotate(0deg); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--giro)); opacity: 0; }
+}
+
+/* ---------- Telas ---------- */
+main { position: relative; z-index: 1; height: 100%; }
+
+.tela {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s ease, visibility 0s linear .8s;
+}
+
+.tela.ativa {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .8s ease;
+}
+
+/* ---------- Tela inicial ---------- */
+.tela-inicio { justify-content: center; }
+
+.capa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2.4vh, 22px);
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.coracao-com-texto {
+  position: relative;
+  width: var(--coracao);
+  aspect-ratio: 220 / 200;
+  display: grid;
+  place-items: center;
+}
+
+.coracao-giz {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.traco {
+  fill: none;
+  stroke: var(--giz);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--len, 1000);
+  stroke-dashoffset: var(--len, 1000);
+}
+
+.traco-2 {
+  stroke-width: 2.4;
+  opacity: .55;
+}
+
+.tela-inicio .coracao-giz { animation: bater 2.8s ease-in-out 3s infinite; }
+
+.desenhado .traco {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.2s cubic-bezier(.55, .1, .35, 1) .2s;
+}
+
+.desenhado .traco-2 { transition-delay: 1.1s; transition-duration: 1.8s; }
+
+@keyframes bater {
+  0%, 100% { transform: scale(1); }
+  12%      { transform: scale(1.035); }
+  24%      { transform: scale(.995); }
+  36%      { transform: scale(1.025); }
+  50%      { transform: scale(1); }
+}
+
+.titulo {
+  position: relative;
+  margin: 0;
+  transform: translateY(-5%);
+  font-size: calc(var(--coracao) * .185);
+  line-height: .98;
+  opacity: 0;
+  animation: surgirTitulo 1.4s ease .7s forwards;
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: clamp(1.55rem, 6vw, 2.3rem);
+  color: var(--tinta);
+  opacity: 0;
+  animation: surgir 1.2s ease 1.7s forwards;
+}
+
+.botao-ver {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 15px 26px 15px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--giz);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: .05em;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -10px rgba(168, 38, 47, .65), inset 0 -3px 0 rgba(0, 0, 0, .14);
+  opacity: 0;
+  animation: surgir 1s ease 2.3s forwards;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.botao-ver::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 2px solid rgba(201, 54, 63, .45);
+  border-radius: inherit;
+  animation: anel 2.2s ease-out 3.2s infinite;
+  opacity: 0;
+}
+
+.botao-ver:hover { background: var(--giz-forte); transform: translateY(-2px); }
+.botao-ver:active { transform: scale(.96); }
+
+.botao-coracao {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+  animation: pulsar 1.3s ease-in-out infinite;
+}
+
+@keyframes anel {
+  0%   { transform: scale(.92); opacity: .9; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+@keyframes pulsar {
+  0%, 100% { transform: scale(1); }
+  30%      { transform: scale(1.25); }
+  60%      { transform: scale(.95); }
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes surgirTitulo {
+  from { opacity: 0; transform: translateY(8%) scale(.96); filter: blur(5px); }
+  to   { opacity: 1; transform: translateY(-5%) scale(1); filter: blur(0); }
+}
+
+/* saída da capa ao apertar o botão */
+.tela-inicio.saindo .capa { animation: capaSai .9s cubic-bezier(.6, 0, .4, 1) forwards; }
+
+@keyframes capaSai {
+  to { transform: scale(1.25); opacity: 0; filter: blur(8px); }
+}
+
+/* ---------- Linha do tempo ---------- */
+.tela-linha {
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+}
+
+.topo {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 64px;
+  min-height: 56px;
+}
+
+.topo-titulo {
+  margin: 0;
+  font-size: clamp(2.2rem, 9vw, 3.2rem);
+  line-height: 1.1;
+}
+
+.botao-redondo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 54, 63, .35);
+  background: rgba(255, 250, 246, .7);
+  color: var(--giz);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: transform .2s ease, background .2s ease, opacity .2s ease;
+  flex: none;
+}
+
+.botao-redondo svg { width: 20px; height: 20px; }
+.botao-redondo:hover { background: #fff; transform: scale(1.06); }
+.botao-redondo:active { transform: scale(.94); }
+.botao-redondo:disabled { opacity: .35; cursor: default; transform: none; }
+
+.voltar {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  top: 50%;
+  margin-top: -21px;
+}
+
+.palco {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  perspective: 1200px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.palco.arrastando { cursor: grabbing; }
+
+.cartao {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  will-change: transform, opacity;
+  transform: translate(-50%, -50%);
+}
+
+.polaroid {
+  position: relative;
+  width: min-content;
+  margin: 0;
+  padding: 11px 11px 0;
+  border-radius: 3px;
+  background: var(--papel);
+  box-shadow:
+    0 22px 40px -18px rgba(120, 28, 48, .45),
+    0 3px 8px rgba(120, 28, 48, .12);
+}
+
+/* fitinha rosa colando a foto */
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 86px;
+  height: 26px;
+  margin-left: -43px;
+  transform: rotate(-4deg);
+  background: rgba(243, 182, 200, .78);
+  box-shadow: 0 1px 2px rgba(120, 28, 48, .1);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0 3px, #000 3px calc(100% - 3px), transparent calc(100% - 3px));
+  mask-image: linear-gradient(90deg, transparent 0 3px, #000 3px calc(100% - 3px), transparent calc(100% - 3px));
+}
+
+/* véu rosado nas fotos que estão de lado */
+.polaroid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fbe0e8;
+  opacity: var(--veu, 0);
+  pointer-events: none;
+}
+
+.polaroid img {
+  display: block;
+  border-radius: 2px;
+  background: var(--rosa-200);
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.legenda {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 3px 13px;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: clamp(1.25rem, 4.8vw, 1.65rem);
+  line-height: 1.05;
+  color: var(--giz);
+}
+
+.legenda .num {
+  flex: none;
+  font-family: "Quicksand", sans-serif;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  color: var(--rosa-400);
+}
+
+/* ---------- Cartão final: Te amo minha princesa ---------- */
+.final {
+  width: min(90vw, 54vh, 520px);
+  display: grid;
+  place-items: center;
+}
+
+.final .coracao-com-texto { width: 100%; }
+
+.final .coracao-giz .preenchimento {
+  fill: rgba(233, 143, 169, .28);
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.final .traco {
+  transition: stroke-dashoffset 0s;
+}
+
+.final-texto {
+  margin: 0;
+  transform: translateY(-10%);
+  font-size: calc(min(90vw, 54vh, 520px) * .142);
+  line-height: 1;
+  text-align: center;
+  clip-path: inset(-30% 110% -30% -10%);
+  transition: clip-path 0s;
+}
+
+.final.revelado .traco {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2s cubic-bezier(.55, .1, .35, 1);
+}
+
+.final.revelado .traco-2 { transition-delay: .7s; transition-duration: 1.6s; }
+.final.revelado .preenchimento { opacity: 1; transition-delay: 1.4s; }
+
+.final.revelado .final-texto {
+  clip-path: inset(-30% -10% -30% -10%);
+  transition: clip-path 2.4s cubic-bezier(.45, .05, .3, 1) .5s;
+}
+
+.final.revelado .coracao-giz { animation: bater 2.8s ease-in-out 2.6s infinite; }
+
+/* ---------- Dica de arrastar ---------- */
+.dica {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--tinta);
+  opacity: .85;
+  transition: opacity .6s ease;
+  pointer-events: none;
+}
+
+.dica.oculta { opacity: 0; }
+
+.dica-seta {
+  width: 40px;
+  height: 20px;
+  color: var(--giz);
+  animation: deslizar 1.6s ease-in-out infinite;
+}
+
+@keyframes deslizar {
+  0%, 100% { transform: translateX(8px); }
+  50%      { transform: translateX(-8px); }
+}
+
+/* ---------- Trilho de marcos (corações) ---------- */
+.linha-do-tempo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(94vw, 760px);
+  padding: 6px 0 2px;
+}
+
+.marcos {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px;
+}
+
+.marcos-linha {
+  position: absolute;
+  left: 10px;
+  right: 14px;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgba(201, 54, 63, .28) 0 7px, transparent 7px 12px);
+}
+
+.marcos-progresso {
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: var(--giz);
+}
+
+.marco {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rosa-300);
+  cursor: pointer;
+  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), color .35s ease;
+}
+
+.marco svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  stroke: var(--rosa-50);
+  stroke-width: 2;
+  overflow: visible;
+}
+
+.marco.passado { color: var(--giz-claro); }
+.marco.ativo { color: var(--giz); transform: scale(1.35); }
+.marco.marco-final { width: 28px; height: 28px; }
+
+.anuncio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Telas baixinhas (celular deitado) ---------- */
+@media (max-height: 520px) {
+  .topo { min-height: 40px; }
+  .topo-titulo { font-size: 1.9rem; }
+  .dica { display: none; }
+  .marcos { height: 30px; }
+}
+
+/* ---------- Menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tela-inicio .coracao-giz,
+  .final.revelado .coracao-giz,
+  .botao-coracao,
+  .botao-ver::before,
+  .dica-seta { animation: none; }
+}
