@@ -7,13 +7,12 @@
      (w e h são a largura e a altura de cada foto, em pixels)
      musica: o código da música no Spotify, o que vem depois de
      /track/ no link de compartilhar (open.spotify.com/track/CÓDIGO).
-     Foto sem musica fica em silêncio; a mensagem final continua
-     tocando a música da última foto.
+     Foto sem musica fica em silêncio.
      ========================================================= */
   const FOTOS = [
-    { src: 'fotos/01.jpg', w: 410, h: 642, legenda: '' },
-    { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 - Aliança' },
-    { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 - Oq cê fez?' },
+    { src: 'fotos/01.jpg', w: 410, h: 642, legenda: 'Quase lá - A princesa e o Sapo', musica: '2FNK8gUPHA09txg6R9KNU6' },
+    { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 - Aliança', musica: '5lLKJdDPy7qbsta6d88lKE' },
+    { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 - Oq cê fez?', musica: '2739WNF0lAMaNQt78wIC7p' },
     { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Faixa Amarela - 2ZDinizz', musica: '06DGGGGa4hFttj3K4GImor' },
     { src: 'fotos/05.jpg', w: 1280, h: 575, legenda: 'Homem-Aranha - Jorge Vercillo', musica: '2GunPntx3MFMQyUWvXIjE2' },
     { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Até o Céu - Anitta, MC Cabelinho', musica: '0NRP5OIrTcgGvttJlSLO0n' },
@@ -24,10 +23,12 @@
   ];
 
   const MENSAGEM_FINAL = ['Te amo', 'minha princesa'];
+  // música da mensagem final (o coração): Vejo Enfim a Luz Brilhar
+  const MUSICA_FINAL = '3vit743HobxF9rQxrMZf1c';
 
   // Ao trocar fotos, aumente este número (e o ?v= no index.html)
   // para o navegador não mostrar as fotos antigas guardadas.
-  const VERSAO = '7';
+  const VERSAO = '8';
   const endereco = (f) => `${f.src}?v=${VERSAO}`;
 
   // inclinação de cada polaroid, para parecer foto de verdade
@@ -302,14 +303,16 @@
   let tocando = false;
   let ignorarPausaAte = 0;  // pausas causadas por nós (ou pela troca de música) não contam como "pausei"
   let recomecoAte = 0;
+  let carregando = true;    // o player está trocando de música (só dá play depois que ele avisar que carregou)
   let esperaMusica = 0;
   let esperaToque = 0;
+  let esperaPronto = 0;
 
   const uriDe = (id) => (id ? 'spotify:track:' + id : null);
 
   function musicaDaVez() {
     if (atual < 0 || !telaLinha.classList.contains('ativa')) return null;
-    if (atual === ULTIMO) return uriDe(FOTOS[FOTOS.length - 1].musica);
+    if (atual === ULTIMO) return uriDe(MUSICA_FINAL);
     return uriDe(FOTOS[atual] && FOTOS[atual].musica);
   }
 
@@ -325,6 +328,8 @@
         controle = c;
         uriCarregada = uriDe(primeira.musica);
         c.addListener('playback_update', aoAtualizarPlayer);
+        c.addListener('ready', playerPronto);
+        aguardarPlayer();
         atualizarMusica();
       });
     };
@@ -383,6 +388,20 @@
     controle.pause();
   }
 
+  // depois de trocar de música, espera o aviso do player (com um limite, caso o aviso não venha)
+  function aguardarPlayer() {
+    carregando = true;
+    clearTimeout(esperaPronto);
+    esperaPronto = setTimeout(playerPronto, 4000);
+  }
+
+  function playerPronto() {
+    clearTimeout(esperaPronto);
+    if (!carregando) return;
+    carregando = false;
+    atualizarMusica();
+  }
+
   function atualizarMusica() {
     const uri = musicaDaVez();
     musicaEl.classList.toggle('visivel', !!uri);
@@ -392,16 +411,24 @@
       uriCarregada = uri;
       iniciada = false;
       tocando = false;
+      clearTimeout(esperaToque);
       ignorarPausaAte = performance.now() + 2000;
+      aguardarPlayer();
       controle.loadUri(uri);
+      return; // o play vem quando o player avisar que carregou
     }
+    if (carregando) return;
     if (somLigado) { if (!tocando) tocar(); } else pausar();
   }
 
-  // espera a foto "parar" antes de trocar a música (não toca um pedacinho de cada ao passar rápido)
+  // só troca a música quando o carrossel para numa foto
+  // (passando rápido por várias, não toca um pedacinho de cada)
   function agendarMusica() {
     clearTimeout(esperaMusica);
-    esperaMusica = setTimeout(atualizarMusica, 450);
+    esperaMusica = setTimeout(() => {
+      if (arrastando || atual !== alvo) agendarMusica();
+      else atualizarMusica();
+    }, 400);
   }
 
   function definirSom(ligado, mandarProPlayer = true) {

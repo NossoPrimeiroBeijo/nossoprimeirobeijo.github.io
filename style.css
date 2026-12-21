@@ -531,6 +531,19 @@ main { position: relative; z-index: 1; height: 100%; }
 
 .rodape > * { grid-area: 1 / 1; }
 
+/* a dica de arrastar fica logo acima do player, que já aparece na primeira foto */
+.rodape .dica {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin: 0 0 6px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* se o aviso de "toque no play" aparecer, ele ocupa o lugar da dica */
+.rodape:has(.precisa-toque) .dica { opacity: 0; }
+
 .musica {
   position: relative;
   width: min(92vw, 440px);
