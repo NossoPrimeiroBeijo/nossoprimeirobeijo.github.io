@@ -65,18 +65,19 @@
   }
 
   // já começa com o céu cheio (atraso negativo = coração já no meio do caminho)
-  for (let i = 0; i < (poucoMovimento ? 6 : 16); i++) coracaoFlutuante({ atraso: -sorteio(0, 12) });
-  setInterval(() => { if (!document.hidden) coracaoFlutuante(); }, poucoMovimento ? 2600 : 700);
+  // com "reduzir movimento" ligado, os corações continuam, só que mais calmos
+  for (let i = 0; i < (poucoMovimento ? 12 : 16); i++) coracaoFlutuante({ atraso: -sorteio(0, 12) });
+  setInterval(() => { if (!document.hidden) coracaoFlutuante(); }, poucoMovimento ? 1100 : 700);
 
   function chuvaDeCoracoes(qtd = 40) {
-    if (poucoMovimento) qtd = 8;
+    if (poucoMovimento) qtd = 20;
     for (let i = 0; i < qtd; i++) {
       setTimeout(() => coracaoFlutuante({ rapido: true }), i * 55);
     }
   }
 
   function explodir(x, y, qtd = 18, alcance = 140) {
-    if (poucoMovimento) qtd = Math.min(qtd, 6);
+    if (poucoMovimento) qtd = Math.min(qtd, 12);
     for (let i = 0; i < qtd; i++) {
       const el = document.createElement('span');
       el.className = 'estouro';
