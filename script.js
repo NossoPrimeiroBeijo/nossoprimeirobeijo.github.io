@@ -21,6 +21,11 @@
 
   const MENSAGEM_FINAL = ['Te amo', 'minha princesa'];
 
+  // Ao trocar fotos, aumente este número (e o ?v= no index.html)
+  // para o navegador não mostrar as fotos antigas guardadas.
+  const VERSAO = '3';
+  const endereco = (f) => `${f.src}?v=${VERSAO}`;
+
   // inclinação de cada polaroid, para parecer foto de verdade
   const INCLINACOES = [-4, 3, -2.5, 3.5, -2, -3, 2.5, -3.5, 2, -2.5];
 
@@ -36,7 +41,7 @@
   const svgCoracao = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#coracao"/></svg>';
 
   // pré-carrega as fotos enquanto a capa aparece
-  FOTOS.forEach((f) => { const img = new Image(); img.src = f.src; });
+  FOTOS.forEach((f) => { const img = new Image(); img.src = endereco(f); });
 
   /* ---------------- Coraçõezinhos subindo ---------------- */
   const ceu = $('#ceu');
@@ -127,7 +132,7 @@
     fig.className = 'polaroid';
 
     const img = document.createElement('img');
-    img.src = f.src;
+    img.src = endereco(f);
     img.alt = f.legenda ? 'Nós dois — ' + f.legenda : 'Nós dois';
     img.draggable = false;
     img.decoding = 'async';
