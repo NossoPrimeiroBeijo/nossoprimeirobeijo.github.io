@@ -10,10 +10,10 @@
     { src: 'fotos/01.jpg', w: 410, h: 642, legenda: '' },
     { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 - Aliança' },
     { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 - Oq cê fez?' },
-    { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Faixa Amarela - 2zDinizz' },
+    { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Faixa Amarela - 2ZDinizz' },
     { src: 'fotos/05.jpg', w: 1280, h: 575, legenda: 'Homem-Aranha - Jorge Vercillo' },
-    { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Até o Céu - Anitta, cabelinho' },
-    { src: 'fotos/07.jpg', w: 683, h: 911, legenda: 'Camisa P - major RD' },
+    { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Até o Céu - Anitta, MC Cabelinho' },
+    { src: 'fotos/07.jpg', w: 683, h: 911, legenda: 'Camisa P - Major RD' },
     { src: 'fotos/08.jpg', w: 683, h: 911, legenda: 'Bandido não, malandro! - 2ZDinizz' },
     { src: 'fotos/09.jpg', w: 911, h: 911, legenda: 'Poesia Acústica #6 - Era uma vez!' },
     { src: 'fotos/10.jpg', w: 683, h: 911, legenda: 'Oceano - Djavan' },
@@ -23,7 +23,7 @@
 
   // Ao trocar fotos, aumente este número (e o ?v= no index.html)
   // para o navegador não mostrar as fotos antigas guardadas.
-  const VERSAO = '5';
+  const VERSAO = '6';
   const endereco = (f) => `${f.src}?v=${VERSAO}`;
 
   // inclinação de cada polaroid, para parecer foto de verdade
