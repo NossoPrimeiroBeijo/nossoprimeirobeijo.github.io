@@ -428,6 +428,7 @@ main { position: relative; z-index: 1; height: 100%; }
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
+  min-height: calc(1.05em + 22px); /* mesma altura mesmo sem legenda */
   padding: 9px 3px 13px;
   font-family: "Caveat", cursive;
   font-weight: 700;
@@ -605,4 +606,13 @@ main { position: relative; z-index: 1; height: 100%; }
   .botao-coracao,
   .botao-ver::before,
   .dica-seta { animation: none; }
+}
+
+/* ---------- Folga para os floreios da letra ----------
+   A textura de giz (mask) recorta tudo o que passa da caixa do texto,
+   e o "N" e o "T" da Great Vibes têm floreios que saem pra fora.
+   O padding aumenta a área da textura; a margem negativa mantém o layout igual. */
+.letreiro {
+  padding: .2em .5em;
+  margin: -.2em -.5em;
 }

@@ -7,21 +7,22 @@
      (w e h são a largura e a altura de cada foto, em pixels)
      ========================================================= */
   const FOTOS = [
-    { src: 'fotos/01.jpg', w: 410, h: 642, legenda: 'Onde tudo começou' },
+    { src: 'fotos/01.jpg', w: 410, h: 642, legenda: '' },
     { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 — nossas alianças' },
     { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 — juntinhos' },
     { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Mostrando pro mundo' },
-    { src: 'fotos/05.jpg', w: 795, h: 477, legenda: 'Olho no olho' },
-    { src: 'fotos/06.jpg', w: 683, h: 911, legenda: 'Seu sorriso é meu lugar favorito' },
-    { src: 'fotos/07.jpg', w: 683, h: 911, legenda: 'Até a roupa combina' },
-    { src: 'fotos/08.jpg', w: 911, h: 911, legenda: 'Pertinho de você' },
-    { src: 'fotos/09.jpg', w: 683, h: 911, legenda: 'E a nossa história continua…' },
+    { src: 'fotos/05.jpg', w: 1280, h: 575, legenda: 'Sorrisos de fim de noite' },
+    { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Olho no olho' },
+    { src: 'fotos/07.jpg', w: 683, h: 911, legenda: 'Seu sorriso é meu lugar favorito' },
+    { src: 'fotos/08.jpg', w: 683, h: 911, legenda: 'Até a roupa combina' },
+    { src: 'fotos/09.jpg', w: 911, h: 911, legenda: 'Pertinho de você' },
+    { src: 'fotos/10.jpg', w: 683, h: 911, legenda: 'E a nossa história continua…' },
   ];
 
   const MENSAGEM_FINAL = ['Te amo', 'minha princesa'];
 
   // inclinação de cada polaroid, para parecer foto de verdade
-  const INCLINACOES = [-4, 3, -2.5, 3.5, -3, 2.5, -3.5, 2, -2.5, 0];
+  const INCLINACOES = [-4, 3, -2.5, 3.5, -2, -3, 2.5, -3.5, 2, -2.5];
 
   const CORES = ['#c9363f', '#e06872', '#e98fa9', '#f3b6c8', '#d94f5c'];
   const PATH_CORACAO = 'M110 182 C 62 146, 14 112, 14 66 C 14 34, 38 14, 66 14 C 86 14, 102 26, 110 44 C 118 26, 134 14, 154 14 C 182 14, 206 34, 206 66 C 206 112, 158 146, 110 182 Z';
@@ -127,7 +128,7 @@
 
     const img = document.createElement('img');
     img.src = f.src;
-    img.alt = 'Nós dois — ' + f.legenda;
+    img.alt = f.legenda ? 'Nós dois — ' + f.legenda : 'Nós dois';
     img.draggable = false;
     img.decoding = 'async';
 
@@ -180,7 +181,8 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'marco' + (i === ULTIMO ? ' marco-final' : '');
-    b.setAttribute('aria-label', i === ULTIMO ? 'Mensagem final' : `Foto ${i + 1}: ${FOTOS[i].legenda}`);
+    const nomeFoto = FOTOS[i] && FOTOS[i].legenda ? `Foto ${i + 1}: ${FOTOS[i].legenda}` : `Foto ${i + 1}`;
+    b.setAttribute('aria-label', i === ULTIMO ? 'Mensagem final' : nomeFoto);
     b.innerHTML = svgCoracao();
     b.addEventListener('click', () => { irPara(i); esconderDica(); });
     marcosEl.append(b);
@@ -228,7 +230,7 @@
       const z = -Math.min(a, 3) * 140;
       const giroY = limitar(o, -1, 1) * 32;
       const escala = 1 - Math.min(a, 3) * 0.05;
-      const incl = INCLINACOES[i % INCLINACOES.length] * (0.3 + 0.7 * Math.min(a, 1));
+      const incl = ehFoto ? INCLINACOES[i % INCLINACOES.length] * (0.3 + 0.7 * Math.min(a, 1)) : 0;
       let opacidade = a < 2.3 ? 1 : Math.max(0, 1 - (a - 2.3) / 0.7);
       if (ehFoto) opacidade *= 1 - 0.9 * pertoDoFim;
 
@@ -258,7 +260,7 @@
     });
     $('#anterior').disabled = idx === 0;
     $('#proximo').disabled = idx === ULTIMO;
-    anuncio.textContent = idx === ULTIMO ? MENSAGEM_FINAL.join(' ') : FOTOS[idx].legenda;
+    anuncio.textContent = idx === ULTIMO ? MENSAGEM_FINAL.join(' ') : (FOTOS[idx].legenda || `Foto ${idx + 1}`);
 
     if (idx === ULTIMO) {
       finalEl.classList.add('revelado');
