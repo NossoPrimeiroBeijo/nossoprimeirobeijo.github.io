@@ -8,8 +8,8 @@
      ========================================================= */
   const FOTOS = [
     { src: 'fotos/01.jpg', w: 410, h: 642, legenda: '' },
-    { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 — nossas alianças' },
-    { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 — juntinhos' },
+    { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 - Aliança' },
+    { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 - Oq cê fez?' },
     { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Mostrando pro mundo' },
     { src: 'fotos/05.jpg', w: 1280, h: 575, legenda: 'Sorrisos de fim de noite' },
     { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Olho no olho' },
@@ -23,7 +23,7 @@
 
   // Ao trocar fotos, aumente este número (e o ?v= no index.html)
   // para o navegador não mostrar as fotos antigas guardadas.
-  const VERSAO = '3';
+  const VERSAO = '4';
   const endereco = (f) => `${f.src}?v=${VERSAO}`;
 
   // inclinação de cada polaroid, para parecer foto de verdade
