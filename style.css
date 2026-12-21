@@ -519,6 +519,96 @@ main { position: relative; z-index: 1; height: 100%; }
   50%      { transform: translateX(-8px); }
 }
 
+/* ---------- Rodapé: a dica e o player da música no mesmo lugar ---------- */
+.rodape {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 86px;
+  flex: none;
+}
+
+.rodape > * { grid-area: 1 / 1; }
+
+.musica {
+  position: relative;
+  width: min(92vw, 440px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s;
+}
+
+.musica.visivel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .5s ease, transform .5s ease;
+}
+
+.player {
+  height: 80px;
+  border-radius: 12px;
+  background: rgba(255, 250, 246, .7);
+  box-shadow: 0 10px 24px rgba(168, 38, 47, .16), 0 0 0 1.5px rgba(201, 54, 63, .22);
+}
+
+.player iframe {
+  display: block;
+  width: 100%;
+  height: 80px;
+  border: 0;
+  border-radius: 12px;
+}
+
+/* aparece só se o celular não deixar a música começar sozinha */
+.musica-dica {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin: 0 0 8px;
+  padding: 3px 14px 4px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--giz);
+  background: var(--papel);
+  box-shadow: 0 4px 14px rgba(168, 38, 47, .18);
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+
+.musica.precisa-toque .musica-dica {
+  opacity: 1;
+  animation: chamar 1.8s ease-in-out infinite;
+}
+
+@keyframes chamar {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* botão de ligar/desligar a música, no canto do título */
+.som {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: 50%;
+  margin-top: -21px;
+}
+
+.som .icone-mudo,
+.som[aria-pressed="false"] .icone-som { display: none; }
+.som[aria-pressed="false"] .icone-mudo { display: block; }
+
+/* se o Spotify não carregar, o site segue normal, sem música */
+.sem-musica .som,
+.sem-musica .musica { display: none; }
+
 /* ---------- Trilho de marcos (corações) ---------- */
 .linha-do-tempo {
   display: flex;
@@ -597,6 +687,7 @@ main { position: relative; z-index: 1; height: 100%; }
   .topo-titulo { font-size: 1.9rem; }
   .dica { display: none; }
   .marcos { height: 30px; }
+  .rodape { height: 82px; }
 }
 
 /* ---------- Menos movimento ---------- */
@@ -605,7 +696,8 @@ main { position: relative; z-index: 1; height: 100%; }
   .final.revelado .coracao-giz,
   .botao-coracao,
   .botao-ver::before,
-  .dica-seta { animation: none; }
+  .dica-seta,
+  .musica.precisa-toque .musica-dica { animation: none; }
 }
 
 /* ---------- Folga para os floreios da letra ----------

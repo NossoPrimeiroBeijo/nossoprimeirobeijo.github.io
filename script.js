@@ -5,25 +5,29 @@
      As fotos da linha do tempo, na ordem.
      Para trocar uma legenda, é só editar o texto aqui.
      (w e h são a largura e a altura de cada foto, em pixels)
+     musica: o código da música no Spotify, o que vem depois de
+     /track/ no link de compartilhar (open.spotify.com/track/CÓDIGO).
+     Foto sem musica fica em silêncio; a mensagem final continua
+     tocando a música da última foto.
      ========================================================= */
   const FOTOS = [
     { src: 'fotos/01.jpg', w: 410, h: 642, legenda: '' },
     { src: 'fotos/02.jpg', w: 497, h: 721, legenda: '21/12/24 - Aliança' },
     { src: 'fotos/03.jpg', w: 410, h: 731, legenda: '27/12 - Oq cê fez?' },
-    { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Faixa Amarela - 2ZDinizz' },
-    { src: 'fotos/05.jpg', w: 1280, h: 575, legenda: 'Homem-Aranha - Jorge Vercillo' },
-    { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Até o Céu - Anitta, MC Cabelinho' },
-    { src: 'fotos/07.jpg', w: 683, h: 911, legenda: 'Camisa P - Major RD' },
-    { src: 'fotos/08.jpg', w: 683, h: 911, legenda: 'Bandido não, malandro! - 2ZDinizz' },
-    { src: 'fotos/09.jpg', w: 911, h: 911, legenda: 'Poesia Acústica #6 - Era uma vez!' },
-    { src: 'fotos/10.jpg', w: 683, h: 911, legenda: 'Oceano - Djavan' },
+    { src: 'fotos/04.jpg', w: 912, h: 508, legenda: 'Faixa Amarela - 2ZDinizz', musica: '06DGGGGa4hFttj3K4GImor' },
+    { src: 'fotos/05.jpg', w: 1280, h: 575, legenda: 'Homem-Aranha - Jorge Vercillo', musica: '2GunPntx3MFMQyUWvXIjE2' },
+    { src: 'fotos/06.jpg', w: 795, h: 477, legenda: 'Até o Céu - Anitta, MC Cabelinho', musica: '0NRP5OIrTcgGvttJlSLO0n' },
+    { src: 'fotos/07.jpg', w: 683, h: 911, legenda: 'Camisa P - Major RD', musica: '0DPjN6E1YtYIH42IPomCNM' },
+    { src: 'fotos/08.jpg', w: 683, h: 911, legenda: 'Bandido não, malandro! - 2ZDinizz', musica: '6F2gzj57vsVcSULXEBqIg2' },
+    { src: 'fotos/09.jpg', w: 911, h: 911, legenda: 'Poesia Acústica #6 - Era uma vez!', musica: '6ZnVSNNryDmF0w1j73Fndd' },
+    { src: 'fotos/10.jpg', w: 683, h: 911, legenda: 'Oceano - Djavan', musica: '3iof6EclqePezHDibBiykI' },
   ];
 
   const MENSAGEM_FINAL = ['Te amo', 'minha princesa'];
 
   // Ao trocar fotos, aumente este número (e o ?v= no index.html)
   // para o navegador não mostrar as fotos antigas guardadas.
-  const VERSAO = '6';
+  const VERSAO = '7';
   const endereco = (f) => `${f.src}?v=${VERSAO}`;
 
   // inclinação de cada polaroid, para parecer foto de verdade
@@ -282,7 +286,133 @@
       finalEl.classList.remove('revelado');
     }
     if (idx > 0) esconderDica();
+    agendarMusica();
   }
+
+  /* ---------------- Música de cada foto (player do Spotify) ----------------
+     Quem está logado no Spotify no navegador ouve a música inteira;
+     os outros ouvem a prévia do Spotify, que recomeça enquanto a foto fica na tela. */
+  const musicaEl = $('#musica');
+  const botaoSom = $('#som');
+  let controle = null;      // o player do Spotify, quando estiver pronto
+  let apiPedida = false;
+  let somLigado = true;
+  let uriCarregada = null;
+  let iniciada = false;     // a música carregada já começou a tocar alguma vez?
+  let tocando = false;
+  let ignorarPausaAte = 0;  // pausas causadas por nós (ou pela troca de música) não contam como "pausei"
+  let recomecoAte = 0;
+  let esperaMusica = 0;
+  let esperaToque = 0;
+
+  const uriDe = (id) => (id ? 'spotify:track:' + id : null);
+
+  function musicaDaVez() {
+    if (atual < 0 || !telaLinha.classList.contains('ativa')) return null;
+    if (atual === ULTIMO) return uriDe(FOTOS[FOTOS.length - 1].musica);
+    return uriDe(FOTOS[atual] && FOTOS[atual].musica);
+  }
+
+  function carregarSpotify() {
+    if (apiPedida) return;
+    apiPedida = true;
+    const primeira = FOTOS.find((f) => f.musica);
+    if (!primeira) return;
+    window.onSpotifyIframeApiReady = (API) => {
+      const lugar = document.createElement('div');
+      $('#player').append(lugar);
+      API.createController(lugar, { width: '100%', height: 80, uri: uriDe(primeira.musica) }, (c) => {
+        controle = c;
+        uriCarregada = uriDe(primeira.musica);
+        c.addListener('playback_update', aoAtualizarPlayer);
+        atualizarMusica();
+      });
+    };
+    const s = document.createElement('script');
+    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+    s.async = true;
+    s.onerror = () => document.body.classList.add('sem-musica');
+    document.head.append(s);
+  }
+
+  function aoAtualizarPlayer(e) {
+    const d = (e && e.data) || {};
+    if (d.playingURI && d.playingURI !== uriCarregada) return;
+    const agora = performance.now();
+    if (!d.isPaused) {
+      clearTimeout(esperaToque);
+      musicaEl.classList.remove('precisa-toque');
+      iniciada = true;
+      tocando = true;
+      // começou a tocar depois que a foto já tinha saído da tela
+      if (musicaDaVez() !== uriCarregada) { pausar(); return; }
+      if (!somLigado) {
+        // apertou o play no próprio player com o som desligado: liga de novo
+        if (agora > ignorarPausaAte) definirSom(true, false);
+        else { pausar(); return; }
+      }
+      // a prévia acabou: recomeça enquanto a foto continua na tela
+      if (d.duration > 0 && d.position >= d.duration - 60 && agora > recomecoAte) {
+        recomecoAte = agora + 1500;
+        ignorarPausaAte = agora + 1500;
+        controle.restart();
+      }
+    } else {
+      tocando = false;
+      // pausou no próprio player: entende como "desligar o som"
+      if (somLigado && performance.now() > ignorarPausaAte) definirSom(false, false);
+    }
+  }
+
+  function tocar() {
+    if (!controle) return;
+    ignorarPausaAte = performance.now() + 2000;
+    if (iniciada) controle.resume(); else controle.play();
+    // se o navegador não deixar tocar sozinho (iPhone), pede um toque no play
+    clearTimeout(esperaToque);
+    esperaToque = setTimeout(() => {
+      if (!tocando && somLigado && musicaDaVez()) musicaEl.classList.add('precisa-toque');
+    }, 3500);
+  }
+
+  function pausar() {
+    clearTimeout(esperaToque);
+    musicaEl.classList.remove('precisa-toque');
+    if (!controle || !tocando) return;
+    ignorarPausaAte = performance.now() + 1500;
+    controle.pause();
+  }
+
+  function atualizarMusica() {
+    const uri = musicaDaVez();
+    musicaEl.classList.toggle('visivel', !!uri);
+    if (!controle) return;
+    if (!uri) { pausar(); return; }
+    if (uri !== uriCarregada) {
+      uriCarregada = uri;
+      iniciada = false;
+      tocando = false;
+      ignorarPausaAte = performance.now() + 2000;
+      controle.loadUri(uri);
+    }
+    if (somLigado) { if (!tocando) tocar(); } else pausar();
+  }
+
+  // espera a foto "parar" antes de trocar a música (não toca um pedacinho de cada ao passar rápido)
+  function agendarMusica() {
+    clearTimeout(esperaMusica);
+    esperaMusica = setTimeout(atualizarMusica, 450);
+  }
+
+  function definirSom(ligado, mandarProPlayer = true) {
+    somLigado = ligado;
+    botaoSom.setAttribute('aria-pressed', String(ligado));
+    botaoSom.setAttribute('aria-label', ligado ? 'Desligar a música' : 'Ligar a música');
+    if (mandarProPlayer) atualizarMusica();
+    else if (!ligado) musicaEl.classList.remove('precisa-toque');
+  }
+
+  botaoSom.addEventListener('click', () => definirSom(!somLigado));
 
   /* ---------------- Animação (suave, com "mola") ---------------- */
   let rodando = false;
@@ -420,6 +550,7 @@
   const botaoVer = $('#botaoVer');
 
   botaoVer.addEventListener('click', () => {
+    carregarSpotify();
     const r = botaoVer.getBoundingClientRect();
     explodir(r.left + r.width / 2, r.top + r.height / 2, 28, 190);
     telaInicio.classList.add('saindo');
@@ -437,6 +568,7 @@
 
   $('#voltar').addEventListener('click', () => {
     telaLinha.classList.remove('ativa');
+    atualizarMusica(); // volta para a capa em silêncio
     telaInicio.classList.remove('saindo');
     telaInicio.classList.add('ativa');
     finalEl.classList.remove('revelado');

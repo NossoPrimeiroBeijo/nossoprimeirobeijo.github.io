@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <!-- o ?v= muda a cada atualização, para o navegador não usar a versão antiga guardada -->
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -64,14 +64,25 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <h2 class="topo-titulo letreiro">Nossa história</h2>
+        <button class="botao-redondo som" id="som" type="button" aria-pressed="true" aria-label="Desligar a música">
+          <svg class="icone-som" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l11-2.2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.4" cy="17.6" r="2.7" fill="currentColor"/><circle cx="17.4" cy="15.4" r="2.7" fill="currentColor"/></svg>
+          <svg class="icone-mudo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l11-2.2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><circle cx="6.4" cy="17.6" r="2.7" fill="currentColor" opacity=".45"/><circle cx="17.4" cy="15.4" r="2.7" fill="currentColor" opacity=".45"/><path d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
       </header>
 
       <div class="palco" id="palco" tabindex="0" aria-roledescription="carrossel" aria-label="Fotos da nossa história. Arraste para o lado ou use as setas do teclado."></div>
 
-      <p class="dica" id="dica" aria-hidden="true">
-        <svg viewBox="0 0 48 24" class="dica-seta"><path d="M44 12H6m0 0l8-7m-8 7l8 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        arraste para o lado
-      </p>
+      <!-- a dica (só no começo) e o player da música dividem o mesmo espaço -->
+      <div class="rodape">
+        <p class="dica" id="dica" aria-hidden="true">
+          <svg viewBox="0 0 48 24" class="dica-seta"><path d="M44 12H6m0 0l8-7m-8 7l8 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          arraste para o lado
+        </p>
+        <div class="musica" id="musica">
+          <p class="musica-dica">toque no play para ouvir a nossa música</p>
+          <div class="player" id="player"></div>
+        </div>
+      </div>
 
       <nav class="linha-do-tempo" aria-label="Momentos">
         <button class="botao-redondo seta" id="anterior" type="button" aria-label="Foto anterior">
@@ -89,6 +100,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
